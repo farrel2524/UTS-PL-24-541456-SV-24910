@@ -15,7 +15,10 @@ class spddataController extends Controller
      */
     public function index()
     {
-        return Spddata::latest()->paginate(15);
+        return Spddata::withCount([
+            'verifications as verified_count' => fn ($q) => $q->where('status', 'verified'),
+            'verifications as rejected_count' => fn ($q) => $q->where('status', 'rejected'),
+        ])->latest('id')->paginate(15);
     }
 
     /**
