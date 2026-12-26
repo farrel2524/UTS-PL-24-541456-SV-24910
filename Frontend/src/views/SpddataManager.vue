@@ -10,11 +10,14 @@ interface spddata {
     Username: string;
     Time: string;
     Difficulty: string;
+    verified_count?: number;
+    rejected_count?: number;
 }
 
 const items = ref<spddata[]>([]);
 const editingId = ref<number | null>(null);
 const errors = ref<Record<string, string[]>>({});
+const verificationFeedback = ref<{ type: 'success' | 'error'; text: string } | null>(null);
 const form = reactive({Username: '', Time: '', Difficulty: ''});
 const router = useRouter();
 
@@ -63,6 +66,35 @@ async function remove(id: number) {
     await load();
 }
 
+async function verifyRun(id: number, status: 'verified' | 'rejected') {
+    verificationFeedback.value = null;
+    let notes: string | null = null;
+
+    if (status === 'rejected') {
+        const input = window.prompt('Enter rejection reason (min 5 characters):');
+        if (input === null) return;
+        notes = input;
+    }
+
+    try {
+        await api.post(`/spddatas/${id}/verifications`, { status, notes });
+        verificationFeedback.value = {
+            type: 'success',
+            text: `Run #${id} marked as ${status}.`,
+        };
+        await load();
+    } catch (e: any) {
+        const data = e.response?.data;
+        const firstValidationError = data?.errors
+            ? Object.values(data.errors).flat()[0]
+            : null;
+        verificationFeedback.value = {
+            type: 'error',
+            text: String(firstValidationError || data?.message || 'Verification failed.'),
+        };
+    }
+}
+
 async function logout() {
     try {
         await api.post('/logout');
@@ -107,9 +139,16 @@ onMounted(() => {
             <button v-if="editingId" type="button" @click="resetForm">Cancel</button>
         </form>
 
+        <p
+            v-if="verificationFeedback"
+            :style="{ color: verificationFeedback.type === 'error' ? 'red' : 'green', margin: '8px 0' }"
+        >
+            {{ verificationFeedback.text }}
+        </p>
+
         <table border="1" cellpadding="5" width="105%" class="rounded border border-gray-400 px-2 py-2">
             <thead>
-                <tr class="rounded border border-gray-400 px-2 py-2"><th>ID</th><th>Username</th><th>Time</th><th>Difficulty</th></tr>
+                <tr class="rounded border border-gray-400 px-2 py-2"><th>ID</th><th>Username</th><th>Time</th><th>Difficulty</th><th>Verification</th><th>Actions</th></tr>
             </thead>
             <tbody>
                 <tr v-for="item in items" :key="item.id">
@@ -117,7 +156,12 @@ onMounted(() => {
                     <td class="rounded border border-gray-400 px-2 py-2">{{item.Username}}</td>
                     <td class="rounded border border-gray-400 px-2 py-2">{{item.Time}}</td>
                     <td class="rounded border border-gray-400 px-2 py-2">{{item.Difficulty}}</td>
+                    <td class="rounded border border-gray-400 px-2 py-2">
+                        Verified: {{item.verified_count ?? 0}} | Rejected: {{item.rejected_count ?? 0}}
+                    </td>
                 <td>
+                    <button @click="verifyRun(item.id, 'verified')" class="rounded border border-gray-400 px-2 py-2">Verify</button>
+                    <button @click="verifyRun(item.id, 'rejected')" class="rounded border border-gray-400 px-2 py-2">Reject</button>
                     <button @click="edit(item)" class="rounded border border-gray-400 px-2 py-2">Edit</button>
                     <button @click="remove(item.id)" class="rounded border border-gray-400 px-2 py-2">Delete</button>
                     
