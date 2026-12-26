@@ -1,0 +1,131 @@
+openapi: 3.0.3
+info:
+  title: Speedrun Data API - Run Verification
+  version: 1.0.0
+  description: OpenAPI contract for verifying or rejecting speedrun records.
+
+servers:
+  - url: /api
+    description: API base path
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: Sanctum
+
+  schemas:
+    RunVerificationRequest:
+      type: object
+      required:
+        - status
+      properties:
+        status:
+          type: string
+          enum: [verified, rejected]
+          example: verified
+        notes:
+          type: string
+          nullable: true
+          minLength: 5
+          maxLength: 1000
+          description: Optional for verified runs; required (min 5 chars) when status is rejected.
+          example: Clean run, timer matches splits.
+
+    RunVerification:
+      type: object
+      properties:
+        id:
+          type: integer
+          example: 1
+        spddata_id:
+          type: integer
+          example: 12
+        user_id:
+          type: integer
+          example: 1
+        status:
+          type: string
+          enum: [verified, rejected]
+          example: verified
+        notes:
+          type: string
+          nullable: true
+          example: Clean run, timer matches splits.
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+
+    ValidationError:
+      type: object
+      properties:
+        message:
+          type: string
+          example: The given data was invalid.
+        errors:
+          type: object
+          additionalProperties:
+            type: array
+            items:
+              type: string
+
+    MessageError:
+      type: object
+      properties:
+        message:
+          type: string
+
+paths:
+  /spddatas/{spddata}/verifications:
+    post:
+      summary: Submit a verification or rejection for a speedrun record
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: spddata
+          in: path
+          required: true
+          description: ID of the speedrun record
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RunVerificationRequest'
+      responses:
+        '201':
+          description: Verification recorded successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RunVerification'
+        '401':
+          description: Unauthenticated (missing or invalid Sanctum token)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MessageError'
+        '404':
+          description: Speedrun record not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MessageError'
+        '409':
+          description: Reviewer has already verified or rejected this speedrun
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MessageError'
+        '422':
+          description: Validation error (invalid status, missing rejection notes, or self-verification)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationError'
