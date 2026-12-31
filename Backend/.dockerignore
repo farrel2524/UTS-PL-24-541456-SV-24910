@@ -3,6 +3,10 @@
 .env.*
 vendor
 node_modules
+tests
+phpunit.xml
+.phpunit.result.cache
+*.test.*
 storage/logs/*
 storage/framework/cache/*
 storage/framework/sessions/*

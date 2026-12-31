@@ -3,3 +3,8 @@ dist
 .git
 .env
 .env.*
+tests
+**/__tests__/**
+*.test.*
+*.spec.*
+coverage

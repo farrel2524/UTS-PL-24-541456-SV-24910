@@ -13,9 +13,7 @@ use Illuminate\Validation\ValidationException;
 
 class RunVerificationController extends Controller
 {
-    /**
-     * Store a verification or rejection for a speedrun record.
-     */
+
     public function store(Request $request, Spddata $spddata)
     {
         $isRejected = $request->input('status') === 'rejected';

@@ -8,7 +8,7 @@ const router = createRouter({
     {path : '/', redirect: '/login'},
     {path : '/login', component: ApiLogin},
     {path : '/spddata', component: SpddataManager},
-    
+
 
   ],
 });

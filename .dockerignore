@@ -1,0 +1,9 @@
+.git
+.env
+.env.*
+**/node_modules
+**/tests
+**/*.test.*
+**/*.spec.*
+Backend/phpunit.xml
+Backend/vendor
