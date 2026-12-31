@@ -9,12 +9,7 @@ use Illuminate\Validation\ValidationException;
 
 abstract class Controller
 {
-    /**
-     * Same as $request->validate(), but writes a structured warning when the input is rejected.
-     * Only the NAMES of the failing fields are logged, never the submitted values
-     * (they can be private, e.g. a password). The exception is re-thrown untouched,
-     * so the HTTP response the client receives does not change.
-     */
+
     protected function validateOrLog(Request $request, array $rules, string $action): array
     {
         try {

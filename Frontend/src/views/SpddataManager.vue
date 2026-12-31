@@ -32,7 +32,7 @@ function resetForm() {
     form.Difficulty = '';
     editingId.value = null;
     errors.value = {};
-    
+
 }
 
 
@@ -164,10 +164,10 @@ onMounted(() => {
                     <button @click="verifyRun(item.id, 'rejected')" class="rounded border border-gray-400 px-2 py-2">Reject</button>
                     <button @click="edit(item)" class="rounded border border-gray-400 px-2 py-2">Edit</button>
                     <button @click="remove(item.id)" class="rounded border border-gray-400 px-2 py-2">Delete</button>
-                    
+
                 </td>
             </tr>
         </tbody>
     </table>
-</div>   
+</div>
 </template>

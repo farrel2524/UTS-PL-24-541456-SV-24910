@@ -38,9 +38,9 @@ async function login() {
             <div><input v-model="password" type="password" placeholder="Enter Password" class="rounded border border-gray-400 px-2 py-2" /></div>
             <p v-if="error" style="color: red">{{error}}</p>
             <button type="submit" :disabled="loading" style="color: white; font-weight:bold; background-color:Green; padding : 12px; border-radius:8px">
-                {{loading ? 'Loading' : 'Login'}}       
+                {{loading ? 'Loading' : 'Login'}}
             </button>
         </form>
-    </div>    
+    </div>
 
 </template>

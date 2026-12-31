@@ -10,9 +10,7 @@ use Illuminate\Support\Facades\Log;
 
 class spddataController extends Controller
 {
-    /**
-     * Display a listing of the resource.
-     */
+
     public function index()
     {
         return Spddata::withCount([
@@ -21,9 +19,7 @@ class spddataController extends Controller
         ])->latest('id')->paginate(15);
     }
 
-    /**
-     * Store a newly created resource in storage.
-     */
+
     public function store(Request $request)
     {
         $data = $this->validateOrLog($request, [
@@ -34,7 +30,7 @@ class spddataController extends Controller
 
         $spddata = Spddata::create($data);
 
-        // Log the record id only, not the submitted values.
+
         Log::info('spddata.created', [
             'who' => LogContext::who($request->user()?->id),
             'what' => 'created a spddata record',
@@ -45,9 +41,7 @@ class spddataController extends Controller
         return response()->json($spddata, 201);
     }
 
-    /**
-     * Display the specified resource.
-     */
+
     public function show(Spddata $spddata)
     {
         return $spddata;
