@@ -16,7 +16,7 @@ jobs:
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
-      
+
       - name: Setup PHP
         uses: shivammathur/setup-php@v2
         with:
@@ -24,30 +24,30 @@ jobs:
           tools: composer
           extensions: mbstring, pdo, sqlite, pdo_sqlite
           coverage: none
-      
+
       - name: Setup Node
         uses: actions/setup-node@v4
         with:
           node-version: 20
           cache: npm
           cache-dependency-path: Backend/package-lock.json
-      
+
       - name: Install PHP dependencies
         run: composer install --prefer-dist --no-interaction --no-progress
-      
+
       - name: Prepare environment
         run: |
           cp .env.example .env
           php artisan key:generate
-        
+
       - name: Build assets
         run: |
           npm ci
           npm run build
-      
+
       - name: Run tests
         run: php artisan test
-  
+
   frontend-build:
     name: Frontend build
     runs-on: ubuntu-latest
@@ -64,15 +64,15 @@ jobs:
           node-version: 20
           cache: npm
           cache-dependency-path: Frontend/package-lock.json
-      
+
       - name: Install dependencies
-        run: npm ci 
-      
+        run: npm ci
+
       - name: Build
         run: npm run build
         env:
           VITE_API_URL: http://localhost:8000/api
-  
+
   deploy:
     name: Build dan push
     runs-on: ubuntu-latest
@@ -87,7 +87,7 @@ jobs:
 
       - name: set image
         run: echo "IMAGE_PREFIX=ghcr.io/${GITHUB_REPOSITORY,,}" >> "$GITHUB_ENV"
-      
+
       - name: setup buildx
         uses: docker/setup-buildx-action@v3
 
@@ -113,7 +113,7 @@ jobs:
           tags: ${{ env.IMAGE_PREFIX }}-frontend:${{ github.sha }}
           build-args: |
             VITE_API_URL=${{ vars.API_URL }}
-      
+
       - name: deploy
         env:
           APP_KEY: ${{ secrets.APP_KEY }}

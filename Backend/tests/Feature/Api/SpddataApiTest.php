@@ -30,7 +30,7 @@ it('menampilkan, mendupdate dan juga menghapus data', function () {
     $this->getJson("/api/spddatas/{$spddatas->id}")
         ->assertOk()
         ->assertJsonFragment(['Username' => 'oiiaa']);
-    
+
     $this->putJson("/api/spddatas/{$spddatas->id}", ['Time' => '12h 1m 22s'])
         ->assertOk();
     $this->assertDatabaseHas('spddatas', ['id' => $spddatas->id, 'Time' => '12h 1m 22s']);

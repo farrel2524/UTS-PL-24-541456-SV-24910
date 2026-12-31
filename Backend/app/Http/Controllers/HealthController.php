@@ -45,13 +45,7 @@ class HealthController extends Controller
         ], $healthy ? 200 : 503)->header('Cache-Control', 'no-store');
     }
 
-    /**
-     * Runs one check. A failure is logged as an error with its reason and
-     * reported to the caller only as "down" for that component.
-     *
-     * @param  callable(): void  $check
-     * @return array{status: string, error?: string}
-     */
+
     private function probe(string $component, string $failureMessage, callable $check): array
     {
         try {
